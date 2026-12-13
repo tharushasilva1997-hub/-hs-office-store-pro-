@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HS Office Store Pro</title>
+<meta name="claude:search" content="Office store inventory manager for supplies, milk, tea, cleaning products and disposables. Staff record items they take, managers set stock and minimum levels and review the stock history. Clean dashboard with low-stock warnings, similar to a pantry or stockroom tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f2f5f3;--card:#fff;--ink:#14231e;--muted:#667a72;--line:#dfe7e3;--side:#12302a;--sidetxt:#c3d6cf;--accent:#157a5b;--accentsoft:#e0f2ea;--warn:#b25a00;--warnsoft:#fff0dc;--bad:#b3283a;--badsoft:#fde8ea;--soft:#eef3f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1714;--card:#15241f;--ink:#e6f0ec;--muted:#93aaa1;--line:#244037;--side:#0a1f1a;--accent:#3fc59a;--accentsoft:#143a2e;--warn:#f0a050;--warnsoft:#3b2a12;--bad:#f27a88;--badsoft:#40161c;--soft:#1b2e28;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1714;--card:#15241f;--ink:#e6f0ec;--muted:#93aaa1;--line:#244037;--side:#0a1f1a;--accent:#3fc59a;--accentsoft:#143a2e;--warn:#f0a050;--warnsoft:#3b2a12;--bad:#f27a88;--badsoft:#40161c;--soft:#1b2e28;color-scheme:dark}
+*,*:before,*:after{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.side{background:var(--side);color:#fff;padding:26px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.brand{font-size:21px;font-weight:800;line-height:1.15}.brand small{display:block;font-size:12px;font-weight:600;color:var(--sidetxt);margin-top:6px}
+.nav{margin-top:30px;display:flex;flex-direction:column;gap:4px}
+.nav button{border:0;background:none;color:var(--sidetxt);text-align:left;padding:11px 12px;border-radius:9px;font-weight:600}
+.nav button:hover{background:#ffffff14}.nav button.active{background:#ffffff22;color:#fff}
+.side .spacer{flex:1}.view{background:#ffffff14;border-radius:10px;padding:10px}.view label{font-size:12px;color:var(--sidetxt);display:block;margin-bottom:5px}.view select{width:100%;background:#0a1f1a;color:#fff;border:1px solid #ffffff33}
+.main{padding:28px 30px 40px;max-width:1280px;width:100%;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+h1{margin:0;font-size:28px;font-weight:800}.muted{color:var(--muted)}
+.note{background:var(--warnsoft);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.panel{margin-bottom:16px}.panel h2{margin:0 0 6px;font-size:17px}.card .l{font-size:13px;color:var(--muted)}.card .m{font-size:30px;font-weight:800;margin-top:2px}
+.card.alert{border-color:var(--warn)}.card.alert .m{color:var(--warn)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-width:0}input[type=search]{flex:1;min-width:180px}
+.btn{border:0;border-radius:9px;padding:10px 16px;font-weight:700;background:var(--soft)}.btn.pri{background:var(--accent);color:#fff}.btn.bad{background:var(--badsoft);color:var(--bad)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted);font-weight:600;font-size:13px}
+tr.lowrow td:first-child{box-shadow:inset 3px 0 var(--warn)}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;background:var(--soft);color:var(--muted)}.pill.ok{background:var(--accentsoft);color:var(--accent)}.pill.low{background:var(--warnsoft);color:var(--warn)}.pill.out{background:var(--badsoft);color:var(--bad)}
+.acts{display:flex;gap:6px}.acts .btn{padding:6px 11px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:13px;font-weight:600;color:var(--muted)}
+.avail{background:var(--accentsoft);color:var(--accent);border-radius:9px;padding:10px 14px;margin:6px 0 14px;font-weight:600}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.hidden{display:none!important}
+.back{position:fixed;inset:0;background:#08130fb0;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal{background:var(--card);border-radius:14px;padding:22px;width:min(470px,100%);max-height:90vh;overflow:auto}.modal h3{margin:0 0 14px}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mg .full{grid-column:1/-1}.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+.macts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:10px;font-weight:600;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+.foot{font-size:12px;color:var(--muted);margin-top:24px}
+@media(max-width:860px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;padding:16px}.nav{flex-direction:row;overflow-x:auto;margin-top:14px}.nav button{white-space:nowrap}.side .spacer{display:none}.view{margin-top:12px}.main{padding:18px 16px 32px}.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}h1{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+  <div class="brand">HS Office Store Pro<small>Supplies and pantry inventory</small></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="spacer"></div>
+  <div class="view"><label for="role">Viewing as</label><select id="role"><option value="manager">Manager</option><option value="employee">Employee</option></select></div>
+</aside>
+<main class="main">
+  <div class="top"><div><h1 id="title">Dashboard</h1><div class="muted" id="sub">See what is in stock and what needs reordering.</div></div></div>
+  <div class="note"><b>Demo mode:</b> data is saved only in this browser on this device. Roles are a preview, not real access control, and alerts by WhatsApp or email are not connected yet.</div>
+
+  <section id="dashboard" class="page">
+    <div class="cards"><div class="card"><div class="l">Items in catalogue</div><div class="m" id="mItems">0</div></div><div class="card"><div class="l">Items with stock set</div><div class="m" id="mSet">0</div></div><div class="card" id="lowCard"><div class="l">Low or out of stock</div><div class="m" id="mLow">0</div></div><div class="card"><div class="l">Transactions</div><div class="m" id="mTx">0</div></div></div>
+    <div class="panel"><h2>Needs reordering</h2><div id="lowList"></div></div>
+    <div class="panel"><h2>Recent activity</h2><div id="recent"></div></div>
+  </section>
+
+  <section id="inventory" class="page hidden"><div class="panel">
+    <div class="bar"><input id="search" type="search" placeholder="Search items" aria-label="Search items"><select id="cat" aria-label="Filter by category"><option value="all">All categories</option></select><button class="btn pri" id="addItem">Add item</button></div>
+    <div class="wrap"><table><thead><tr><th>Item</th><th>Category</th><th>In stock</th><th>Minimum</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div></section>
+
+  <section id="take" class="page hidden"><div class="panel"><h2>Take an item</h2><div class="muted">Choose your name, the item and how many you took. Stock updates straight away.</div>
+    <div class="grid"><div class="field"><label for="tEmp">Employee</label><select id="tEmp"></select></div><div class="field"><label for="tItem">Item</label><select id="tItem"></select></div><div class="field"><label for="tQty">Quantity</label><input id="tQty" type="number" min="1" step="1" value="1"></div></div>
+    <div class="avail" id="avail">Choose an item to see how many are in stock.</div><button class="btn pri" id="tBtn">Record item taken</button></div></section>
+
+  <section id="history" class="page hidden"><div class="panel"><h2>Stock history</h2><div class="wrap"><table><thead><tr><th>Date and time</th><th>Person</th><th>Item</th><th>Action</th><th>Qty</th><th>Balance</th></tr></thead><tbody id="hRows"></tbody></table></div></div></section>
+
+  <section id="team" class="page hidden">
+    <div class="panel"><h2>Employees</h2><div class="muted">Employees on this list appear in the Take an item page.</div><div class="bar"><input id="newEmp" placeholder="Employee name" aria-label="Employee name"><button class="btn pri" id="addEmp">Add employee</button></div><div id="empList"></div></div>
+    <div class="panel"><h2>Roles in the live version</h2><p><b>Manager</b> adds and edits items, sets stock and minimum levels, manages employees and reads every report.</p><p><b>Employee</b> signs in and records items taken. Employees cannot change the catalogue or add stock.</p></div>
+  </section>
+  <div class="foot">HS Office Store Pro. Prototype build.</div>
+</main>
+</div>
+<div class="back" id="back"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle"></h3><div id="mBody"></div><div class="err" id="mErr"></div><div class="macts"><button class="btn" id="mCancel">Cancel</button><button class="btn pri" id="mOk">Save</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const CATS=['Milk & Beverages','Tea & Sugar','Disposable Items','Tissue & Cleaning','Other Supplies'];
+const INIT=[['Full Fat Milk',0],['Low Fat Milk',0],['Oat Milk',0],['Almond Milk',0],['Chocolate Powder',0],['Condensed Milk',0],['Coffee Beans',0],['Black Tea Bags',1],['Green Tea Bags',1],['Paper Cups',2],['Paper Plates',2],['Hand Tissue Boxes',3],['Maxi Tissue Rolls',3],['Toilet Rolls',3],['Large Water Bottles',4],['White Sugar Boxes',1],['Brown Sugar Boxes',1],["Sweet'N Low Sugar-Free Boxes",1],['Air Freshener Bottles',3],['Sanitizer Bottles',3],['Clorox Bottles',3],['Harpic Bottles',3],['CX20 Chemical Gallons',3],['Hand Soap Gallons',3],['Fairy Plus Dishwasher Liquid',3],['Face Masks',4],['Plastic Spoons',2],['Wooden Spoons',2],['Matcha Green Tea Powder',0],['Black Garbage Bags',4],['White Garbage Bags',4],['Hand Gloves',4],['Drinking Straws',2],['Wooden Sticks',2]];
+const $=id=>document.getElementById(id);
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let items=load('hs_items',null)||INIT.map((x,i)=>({id:i+1,name:x[0],cat:CATS[x[1]],qty:null,min:null}));
+let emps=load('hs_employees',null)||['Office Employee'];
+let hist=load('hs_history',[]);
+let role='manager',page='dashboard',onOk=null;
+const PAGES={dashboard:['Dashboard','See what is in stock and what needs reordering.'],inventory:['Inventory','Set quantities and minimum levels for every item.'],take:['Take an item','Record what you take from the store.'],history:['Stock history','Every addition, removal and item taken.'],team:['Team and access','Manage who can record items.']};
+const ACCESS={manager:['dashboard','inventory','take','history','team'],employee:['take','history']};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(v){return v===null||v===undefined?'Not set':v}
+function status(x){if(x.qty===null)return['Not set',''];if(x.qty<=0)return['Out','out'];if(x.min!==null&&x.qty<=x.min)return['Low','low'];return['In stock','ok']}
+function persist(){save('hs_items',items);save('hs_employees',emps);save('hs_history',hist);render()}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2400)}
+function now(){return new Date().toLocaleString()}
+function go(p){if(!ACCESS[role].includes(p))p=ACCESS[role][0];page=p;document.querySelectorAll('.page').forEach(s=>s.classList.toggle('hidden',s.id!==p));$('title').textContent=PAGES[p][0];$('sub').textContent=PAGES[p][1];renderNav()}
+function renderNav(){$('nav').innerHTML=ACCESS[role].map(p=>`<button data-p="${p}" class="${p===page?'active':''}">${PAGES[p][0]}</button>`).join('')}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)});
+$('role').addEventListener('change',e=>{role=e.target.value;go(page);render()});
+function openModal(title,body,ok,fn){$('mTitle').textContent=title;$('mBody').innerHTML=body;$('mErr').textContent='';$('mOk').textContent=ok;onOk=fn;$('back').style.display='flex';const f=$('mBody').querySelector('input');if(f)f.focus()}
+function closeModal(){$('back').style.display='none';onOk=null}
+$('mCancel').onclick=closeModal;$('back').addEventListener('mousedown',e=>{if(e.target===$('back'))closeModal()});
+$('mOk').onclick=()=>{if(onOk&&onOk()!==false)closeModal()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('back').style.display==='flex')closeModal()});
+function itemForm(x){return `<div class="mg"><div class="field full"><label for="fName">Item name</label><input id="fName" value="${x?esc(x.name):''}"></div><div class="field full"><label for="fCat">Category</label><select id="fCat">${CATS.map(c=>`<option ${x&&x.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div><div class="field"><label for="fQty">Quantity in stock</label><input id="fQty" type="number" min="0" step="1" placeholder="Leave blank if unknown" value="${x&&x.qty!==null?x.qty:''}"></div><div class="field"><label for="fMin">Minimum level</label><input id="fMin" type="number" min="0" step="1" placeholder="Leave blank" value="${x&&x.min!==null?x.min:''}"></div></div>`}
+function numOrNull(v){if(v==='')return null;const n=Number(v);return Number.isInteger(n)&&n>=0?n:NaN}
+function saveItem(x){const name=$('fName').value.trim(),q=numOrNull($('fQty').value),m=numOrNull($('fMin').value);
+ if(!name){$('mErr').textContent='Enter an item name.';return false}
+ if(Number.isNaN(q)||Number.isNaN(m)){$('mErr').textContent='Quantities must be whole numbers, zero or more.';return false}
+ if(x){x.name=name;x.cat=$('fCat').value;x.qty=q;x.min=m}else{items.push({id:Math.max(0,...items.map(i=>i.id))+1,name,cat:$('fCat').value,qty:q,min:m})}
+ persist();toast(x?'Item updated.':'Item added.')}
+$('addItem').onclick=()=>openModal('Add item',itemForm(null),'Add item',()=>saveItem(null));
+function adjust(id,dir){const x=items.find(a=>a.id===id);
+ openModal((dir==='in'?'Add stock: ':'Remove stock: ')+x.name,`<div class="field"><label for="aQty">Quantity</label><input id="aQty" type="number" min="1" step="1" value="1"></div>`,dir==='in'?'Add stock':'Remove stock',()=>{const n=Number($('aQty').value);
+ if(!Number.isInteger(n)||n<=0){$('mErr').textContent='Enter a whole number greater than zero.';return false}
+ if(dir==='out'&&(x.qty===null||n>x.qty)){$('mErr').textContent='Not enough stock. Only '+fmt(x.qty)+' available.';return false}
+ x.qty=(x.qty??0)+(dir==='in'?n:-n);hist.push({date:now(),who:'Manager',item:x.name,action:dir==='in'?'Stock in':'Stock out',qty:n,bal:x.qty});persist();toast('Stock updated.')})}
+$('rows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=Number(b.dataset.id);
+ if(b.dataset.a==='edit'){const x=items.find(a=>a.id===id);openModal('Edit item',itemForm(x),'Save changes',()=>saveItem(x))}else adjust(id,b.dataset.a)});
+['search','cat'].forEach(i=>$(i).addEventListener('input',render));
+$('tItem').addEventListener('change',info);
+function info(){const x=items.find(a=>a.id===Number($('tItem').value));$('avail').textContent=x?(x.qty===null?'Stock for this item has not been set yet.':x.qty+' in stock'):'Choose an item to see how many are in stock.';$('tBtn').disabled=!x||x.qty===null||x.qty<=0}
+$('tBtn').onclick=()=>{const x=items.find(a=>a.id===Number($('tItem').value)),n=Number($('tQty').value);
+ if(!x){toast('Select an item first.');return}
+ if(!Number.isInteger(n)||n<=0){toast('Enter a whole number greater than zero.');return}
+ if(x.qty===null||n>x.qty){toast('Not enough stock. Ask the Manager to update it.');return}
+ x.qty-=n;hist.push({date:now(),who:$('tEmp').value,item:x.name,action:'Taken',qty:n,bal:x.qty});$('tQty').value=1;persist();toast('Recorded: '+n+' × '+x.name)};
+$('addEmp').onclick=()=>{const v=$('newEmp').value.trim();if(!v)return;if(emps.some(e=>e.toLowerCase()===v.toLowerCase())){toast('That employee is already on the list.');return}emps.push(v);$('newEmp').value='';persist();toast('Employee added.')};
+$('empList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=Number(b.dataset.i);openModal('Remove employee','<p>Remove '+esc(emps[i])+' from the list? Their past records stay in the history.</p>','Remove',()=>{emps.splice(i,1);persist();toast('Employee removed.')})});
+function render(){
+ const low=items.filter(x=>x.qty!==null&&(x.qty<=0||(x.min!==null&&x.qty<=x.min)));
+ $('mItems').textContent=items.length;$('mSet').textContent=items.filter(x=>x.qty!==null).length;$('mLow').textContent=low.length;$('mTx').textContent=hist.length;$('lowCard').classList.toggle('alert',low.length>0);
+ $('lowList').innerHTML=low.length?low.map(x=>`<div class="row"><span><b>${esc(x.name)}</b> <span class="muted">${esc(x.cat)}</span></span><span class="pill ${status(x)[1]}">${x.qty} left</span></div>`).join(''):'<div class="empty">Nothing needs reordering. Set minimum levels in Inventory to get warnings here.</div>';
+ $('recent').innerHTML=hist.length?hist.slice(-6).reverse().map(h=>`<div class="row"><span><b>${esc(h.who)}</b> ${h.action==='Taken'?'took':h.action==='Stock in'?'added':'removed'} ${h.qty} × ${esc(h.item)}</span><span class="muted">${esc(h.date)}</span></div>`).join(''):'<div class="empty">No activity yet. Add starting quantities in Inventory.</div>';
+ if($('cat').options.length===1)CATS.forEach(c=>$('cat').add(new Option(c,c)));
+ const q=$('search').value.toLowerCase(),c=$('cat').value;
+ $('rows').innerHTML=items.filter(x=>x.name.toLowerCase().includes(q)&&(c==='all'||x.cat===c)).map(x=>{const s=status(x);return `<tr class="${s[1]==='low'||s[1]==='out'?'lowrow':''}"><td><b>${esc(x.name)}</b></td><td>${esc(x.cat)}</td><td>${fmt(x.qty)}</td><td>${fmt(x.min)}</td><td><span class="pill ${s[1]}">${s[0]}</span></td><td><div class="acts"><button class="btn" data-a="in" data-id="${x.id}">Add</button><button class="btn" data-a="out" data-id="${x.id}" ${x.qty?'':'disabled'}>Remove</button><button class="btn" data-a="edit" data-id="${x.id}">Edit</button></div></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No items match your search.</td></tr>';
+ const keepE=$('tEmp').value,keepI=$('tItem').value;
+ $('tEmp').innerHTML=emps.map(e=>`<option>${esc(e)}</option>`).join('');if(emps.includes(keepE))$('tEmp').value=keepE;
+ $('tItem').innerHTML='<option value="">Select item</option>'+items.map(x=>`<option value="${x.id}" ${x.qty?'':'disabled'}>${esc(x.name)} (${fmt(x.qty)})</option>`).join('');$('tItem').value=keepI;
+ $('hRows').innerHTML=hist.slice().reverse().map(h=>`<tr><td>${esc(h.date)}</td><td>${esc(h.who||h.employee||'')}</td><td>${esc(h.item)}</td><td>${esc(h.action)}</td><td>${h.qty}</td><td>${fmt(h.bal??h.balance)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No transactions yet.</td></tr>';
+ $('empList').innerHTML=emps.map((e,i)=>`<div class="row"><span>${esc(e)}</span>${i?`<button class="btn bad" data-i="${i}">Remove</button>`:'<span class="pill">Default</span>'}</div>`).join('');
+ info()}
+renderNav();render();go('dashboard');
+</script>
+</body>
+</html>
